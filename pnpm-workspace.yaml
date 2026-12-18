@@ -21,3 +21,9 @@ allowBuilds:
   esbuild: false
   msw: true
   nx: false
+
+# pnpm 11 refuses versions published less than a day ago (minimumReleaseAge).
+# @glint/ember-tsc 1.15.0 (2026-12-18) is the fix for @volar/typescript 2.4.34
+# (typed-ember/glint#1291). Remove this entry after 2026-12-19 15:01 UTC.
+minimumReleaseAgeExclude:
+  - '@glint/ember-tsc@1.15.0'
