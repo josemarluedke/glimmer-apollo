@@ -18,6 +18,12 @@ export default class ObservableResource<
     this.observable = observable;
   }
 
+  /**
+   * Called after refetch() moves the observable out of standby. Apollo
+   * Client then reports a loading result without emitting one.
+   */
+  protected _leftStandby(): void {}
+
   refetch = (variables?: Partial<TVariables> | Event) => {
     if (variables instanceof Event) {
       variables = undefined;
@@ -31,7 +37,7 @@ export default class ObservableResource<
     // after refetch(), the query is no longer in standby and will receive
     // future updates normally.
     if (this.observable?.options.fetchPolicy === 'standby') {
-      return this.observable.reobserve({
+      const reobserved = this.observable.reobserve({
         fetchPolicy: 'network-only',
         // reobserve() replaces variables where refetch() merges them.
         ...(variables
@@ -43,6 +49,8 @@ export default class ObservableResource<
             }
           : {}),
       });
+      this._leftStandby();
+      return reobserved;
     }
 
     return this.observable?.refetch(variables);

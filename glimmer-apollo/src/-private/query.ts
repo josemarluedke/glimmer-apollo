@@ -65,22 +65,50 @@ export type PartialQueryResource<
 > = QueryResource<TData, TVariables, DataValue.Partial<MaybeMasked<TData>>>;
 
 /**
- * The state of one observable. `start` is what it began with: setup() runs
- * inside the resource's own computation, where a tracked write would change
- * state the running render may already have used. Every reader goes through
- * that computation, so a plain field that only changes there is always
- * current. `latest` is the last result that arrived afterwards.
+ * The state of one observable. `start` is what `data`, `loading`, `error` and
+ * `networkStatus` show until it answers: the previous values while new
+ * variables load or the query is skipped, or the cached result Apollo Client
+ * replays from subscribe(). setup() runs inside the resource's own
+ * computation, where a tracked write would change state the running render
+ * may already have used. Every reader goes through that computation, so a
+ * plain field that only changes there is always current. `latest` is the last
+ * result that arrived afterwards.
  */
 class ObservedResult<TResult> {
   @tracked latest?: TResult;
+  /**
+   * Changes when Apollo Client's own result changes without an emission
+   * (refetch() leaving standby), so readers of `reported` update.
+   */
+  @tracked reportedChanges = 0;
   start: TResult;
+  readonly #observable?: { getCurrentResult(): TResult };
 
-  constructor(start: TResult) {
+  constructor(
+    start: TResult,
+    observable?: { getCurrentResult(): TResult },
+  ) {
     this.start = start;
+    this.#observable = observable;
   }
 
   get current(): TResult {
     return this.latest ?? this.start;
+  }
+
+  /**
+   * What Apollo Client reports. Until the observable emits, Apollo Client
+   * keeps its own current result, which also follows a refetch() that emits
+   * nothing while it loads.
+   */
+  get reported(): TResult {
+    if (this.latest) {
+      return this.latest;
+    }
+    // getCurrentResult() is not tracked: consume the tag that marks its
+    // changes.
+    void this.reportedChanges;
+    return this.#observable?.getCurrentResult() ?? this.start;
   }
 }
 
@@ -101,9 +129,13 @@ export class QueryResource<
     partial: true,
   });
 
-  /** The result of Apollo Client. Its `dataState` narrows its `data`. */
+  /**
+   * The result of Apollo Client, as it reports it: while new variables load
+   * or the query is skipped, it has no data. Its `dataState` narrows its
+   * `data`.
+   */
   get result(): ObservableQuery.Result<MaybeMasked<TData>> {
-    return this.#result.current;
+    return this.#result.reported;
   }
 
   get loading(): boolean {
@@ -168,15 +200,6 @@ export class QueryResource<
     const isSkipped = options.skip === true;
     const fetchPolicy = isSkipped ? 'standby' : options.fetchPolicy;
 
-    // The previous result stays readable until the new observable answers.
-    const previous = this.#result.current;
-    const observed = new ObservedResult(
-      isSkipped || fetchPolicy === 'standby'
-        ? previous
-        : { ...previous, loading: true },
-    );
-    this.#result = observed;
-
     if (isSkipped || fetchPolicy === 'standby') {
       if (firstResolve) {
         firstResolve();
@@ -199,6 +222,17 @@ export class QueryResource<
     } as ApolloClient.WatchQueryOptions<TData, TVariables>);
 
     this._setObservable(observable);
+
+    // The previous data stays readable until the new observable answers;
+    // `result` asks the observable instead.
+    const previous = this.#result.current;
+    const observed = new ObservedResult(
+      isSkipped || fetchPolicy === 'standby'
+        ? previous
+        : { ...previous, loading: true },
+      observable,
+    );
+    this.#result = observed;
 
     // Apollo Client 4: errors arrive via result.error, not the error callback.
     // With notifyOnNetworkStatusChange defaulting to true in AC4, the observable
@@ -246,6 +280,10 @@ export class QueryResource<
 
   settled(): Promise<void> {
     return settled(this.promise);
+  }
+
+  protected override _leftStandby(): void {
+    this.#result.reportedChanges++;
   }
 
   #onComplete(
