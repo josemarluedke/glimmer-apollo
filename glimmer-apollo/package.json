@@ -51,7 +51,7 @@
     "decorator-transforms": "^2.2.2"
   },
   "devDependencies": {
-    "@apollo/client": "^4.3.3",
+    "@apollo/client": "^4.3.11",
     "@babel/core": "^7.29.7",
     "@babel/eslint-parser": "^7.29.7",
     "@babel/plugin-transform-typescript": "^7.29.7",
@@ -62,7 +62,7 @@
     "@glint/ember-tsc": "^1.15.0",
     "@glint/template": "^1.9.0",
     "@rollup/plugin-babel": "^7.1.0",
-    "babel-plugin-ember-template-compilation": "^4.0.1",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
     "concurrently": "^10.0.6",
     "ember-source": "^7.3.0",
     "ember-template-lint": "^7.9.4",
@@ -73,7 +73,7 @@
     "eslint-plugin-n": "^18.4.1",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
-    "prettier-plugin-ember-template-tag": "^2.1.8",
+    "prettier-plugin-ember-template-tag": "^2.1.9",
     "rollup": "^4.64.5",
     "rollup-plugin-copy": "^3.5.0",
     "rxjs": "^7.0.0",
