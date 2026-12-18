@@ -9,6 +9,7 @@ import {
   ApolloClient,
   ApolloLink,
   InMemoryCache,
+  NetworkStatus,
   type ErrorLike,
   type WatchQueryFetchPolicy,
   HttpLink,
@@ -545,6 +546,78 @@ module('useQuery', function (hooks) {
       // `dataState` narrows `data`: no optional chaining needed.
       assert.strictEqual(query.result.data.user?.firstName, 'Cathaline');
     }
+  });
+
+  test('result is the result of Apollo Client while new variables load', async function (assert) {
+    class Vars {
+      @tracked id = '1';
+    }
+    const vars = new Vars();
+    const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
+      USER_INFO,
+      { variables: { id: vars.id } },
+    ]);
+
+    await query.settled();
+    const first = query.data;
+
+    vars.id = '2';
+
+    // Apollo Client reports a new observable with nothing cached as empty.
+    assert.true(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'empty');
+    assert.strictEqual(query.result.data, undefined);
+    assert.strictEqual(query.result.networkStatus, NetworkStatus.loading);
+
+    // `data` keeps the previous value while the new variables load.
+    assert.true(query.loading);
+    assert.strictEqual(query.data, first);
+
+    await query.settled();
+
+    assert.false(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'complete');
+    assert.strictEqual(query.result.data?.user?.firstName, 'Joth');
+    assert.strictEqual(query.data, query.result.data);
+  });
+
+  test('result is the result of Apollo Client while the query is skipped', async function (assert) {
+    class Options {
+      @tracked skip = false;
+    }
+    const options = new Options();
+    const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
+      USER_INFO,
+      { variables: { id: '1' }, skip: options.skip },
+    ]);
+
+    await query.settled();
+    const loaded = query.data;
+    assert.ok(loaded?.user, 'data is loaded before the skip');
+
+    options.skip = true;
+
+    // Apollo Client reports a query in standby as empty, even with the
+    // data in the cache.
+    assert.false(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'empty');
+    assert.strictEqual(query.result.data, undefined);
+    assert.strictEqual(query.result.networkStatus, NetworkStatus.ready);
+
+    // `data` keeps the value it had before the skip.
+    assert.strictEqual(query.data, loaded);
+  });
+
+  test('result is the result of Apollo Client when the query starts skipped', function (assert) {
+    const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
+      USER_INFO,
+      { variables: { id: '1' }, skip: true },
+    ]);
+
+    assert.false(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'empty');
+    assert.strictEqual(query.result.data, undefined);
+    assert.strictEqual(query.result.networkStatus, NetworkStatus.ready);
   });
 
   test('refetch() should work even when skip is true.', async function (assert) {

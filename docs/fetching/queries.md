@@ -338,7 +338,12 @@ get firstNote() {
 }
 ```
 
-While new variables load, `result` is the previous result with `loading: true`.
+`result` is what Apollo Client reports, so it can differ from `data`, `loading` and `networkStatus` on the query:
+
+- While new variables load and nothing is cached for them, `result.data` is `undefined`, `dataState` is `'empty'` and `networkStatus` is `NetworkStatus.loading`. The query's `data` keeps the previous value until the new result arrives.
+- While the query is skipped, `result.data` is `undefined`, `dataState` is `'empty'` and `loading` is `false`, even when the cache has the data. The query's `data` keeps the value it had before the skip.
+
+Read `result` when you need to know whether the data belongs to the current variables, and `data` when showing the previous value while they load is what you want.
 
 ### `promise`
 
