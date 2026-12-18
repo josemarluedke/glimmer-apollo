@@ -76,6 +76,11 @@ export type PartialQueryResource<
  */
 class ObservedResult<TResult> {
   @tracked latest?: TResult;
+  /**
+   * Changes when Apollo Client's own result changes without an emission
+   * (refetch() leaving standby), so readers of `reported` update.
+   */
+  @tracked reportedChanges = 0;
   start: TResult;
   readonly #observable?: { getCurrentResult(): TResult };
 
@@ -97,7 +102,13 @@ class ObservedResult<TResult> {
    * nothing while it loads.
    */
   get reported(): TResult {
-    return this.latest ?? this.#observable?.getCurrentResult() ?? this.start;
+    if (this.latest) {
+      return this.latest;
+    }
+    // getCurrentResult() is not tracked: consume the tag that marks its
+    // changes.
+    void this.reportedChanges;
+    return this.#observable?.getCurrentResult() ?? this.start;
   }
 }
 
@@ -269,6 +280,10 @@ export class QueryResource<
 
   settled(): Promise<void> {
     return settled(this.promise);
+  }
+
+  protected override _leftStandby(): void {
+    this.#result.reportedChanges++;
   }
 
   #onComplete(
