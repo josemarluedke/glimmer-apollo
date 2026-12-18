@@ -1,10 +1,12 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, settled } from '@ember/test-helpers';
+import { find, render, settled, waitUntil } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import { setOwner } from '@ember/owner';
+import type Owner from '@ember/owner';
 import { useQuery, gql } from 'glimmer-apollo';
 
 import type {
@@ -154,6 +156,72 @@ module(
       switcher.id = '1';
       await settled();
       assert.dom('[data-test-id="name"]').hasText('Cathaline');
+    });
+  }
+);
+
+/**
+ * Stands in for a service that keeps one skipped query and refetches it on
+ * demand, the way a repository's findById() does.
+ */
+class UserRepository {
+  query = useQuery<UserInfoQuery, UserInfoQueryVariables>(this, () => [
+    USER_INFO,
+    { skip: true },
+  ]);
+
+  async find(id: string): Promise<string | undefined> {
+    await this.query.refetch({ id });
+    return this.query.data?.user?.firstName;
+  }
+}
+
+class UserLoader extends Component<{ Args: { repository: UserRepository } }> {
+  @tracked name?: string;
+  @tracked failed = false;
+
+  constructor(owner: Owner, args: { repository: UserRepository }) {
+    super(owner, args);
+    // Starts loading while the component is being rendered.
+    void this.load();
+  }
+
+  async load(): Promise<void> {
+    try {
+      this.name = await this.args.repository.find('2');
+    } catch {
+      this.failed = true;
+    }
+  }
+
+  <template>
+    {{#if this.failed}}
+      <div data-test-id="failed"></div>
+    {{/if}}
+    <div data-test-id="name">{{this.name}}</div>
+  </template>
+}
+
+module(
+  'Integration | Components | refetching a skipped query while rendering',
+  function (hooks) {
+    setupRenderingTest(hooks);
+
+    test('a component may refetch a skipped query from its constructor', async function (assert) {
+      const repository = new UserRepository();
+      setOwner(repository, this.owner);
+
+      await render(
+        <template><UserLoader @repository={{repository}} /></template>
+      );
+      await waitUntil(
+        () =>
+          find('[data-test-id="failed"]') ||
+          find('[data-test-id="name"]')?.textContent.trim()
+      );
+
+      assert.dom('[data-test-id="failed"]').doesNotExist();
+      assert.dom('[data-test-id="name"]').hasText('Joth');
     });
   }
 );

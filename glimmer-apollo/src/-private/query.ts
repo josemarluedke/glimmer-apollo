@@ -81,6 +81,7 @@ class ObservedResult<TResult> {
    * (refetch() leaving standby), so readers of `reported` update.
    */
   @tracked reportedChanges = 0;
+  #reportedVersion = 0;
   start: TResult;
   readonly #observable?: { getCurrentResult(): TResult };
 
@@ -90,6 +91,15 @@ class ObservedResult<TResult> {
   ) {
     this.start = start;
     this.#observable = observable;
+  }
+
+  /**
+   * Marks `reported` as changed. It writes `reportedChanges` without reading
+   * it: refetch() may run inside a render, and `reportedChanges++` would use
+   * the tag there before dirtying it, which Ember rejects as backtracking.
+   */
+  markReported(): void {
+    this.reportedChanges = ++this.#reportedVersion;
   }
 
   get current(): TResult {
@@ -283,7 +293,7 @@ export class QueryResource<
   }
 
   protected override _leftStandby(): void {
-    this.#result.reportedChanges++;
+    this.#result.markReported();
   }
 
   #onComplete(
