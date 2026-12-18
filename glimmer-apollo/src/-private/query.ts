@@ -101,6 +101,11 @@ export class QueryResource<
     partial: true,
   });
 
+  /** The result of Apollo Client. Its `dataState` narrows its `data`. */
+  get result(): ObservableQuery.Result<MaybeMasked<TData>> {
+    return this.#result.current;
+  }
+
   get loading(): boolean {
     return this.#result.current.loading;
   }
