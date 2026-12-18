@@ -385,8 +385,8 @@ importers:
         specifier: ^7.0.1
         version: 7.0.1(@babel/core@7.29.7(supports-color@10.2.2))(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@10.2.2))(supports-color@10.2.2)
       ember-eslint-parser:
-        specifier: ^0.14.9
-        version: 0.14.9(@babel/eslint-parser@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3))(typescript@5.9.3)
+        specifier: ^0.16.1
+        version: 0.16.1(@babel/eslint-parser@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3))(typescript@5.9.3)
       ember-load-initializers:
         specifier: ^3.0.1
         version: 3.0.1(ember-source@7.5.0(@glimmer/component@2.2.1)(supports-color@10.2.2))
@@ -7038,21 +7038,6 @@ packages:
       }
     engines: { node: 14.* || 16.* || >= 18 }
 
-  ember-eslint-parser@0.14.9:
-    resolution:
-      {
-        integrity: sha512-42TiXJU7qK0xYokRhXyBYffId9u5gPokzQm28sCs5lRgj+XeYpdKUnpZuMpGwtPQs0TNGTS9UknBhDtOksqLFA==
-      }
-    engines: { node: '>=16.0.0' }
-    peerDependencies:
-      '@babel/eslint-parser': ^7.28.6 || ^8.0.0
-      '@typescript-eslint/parser': '*'
-    peerDependenciesMeta:
-      '@babel/eslint-parser':
-        optional: true
-      '@typescript-eslint/parser':
-        optional: true
-
   ember-eslint-parser@0.16.1:
     resolution:
       {
@@ -7067,12 +7052,6 @@ packages:
         optional: true
       '@typescript-eslint/parser':
         optional: true
-
-  ember-estree@0.6.11:
-    resolution:
-      {
-        integrity: sha512-aZyheQGUXyHu8GARPd1YyjbDMGkvqBYKzPj6RVp8qqMqA1L1MbkWKsljWE3K1CwiJcHwTPgm/O3oxS0TY1AX9Q==
-      }
 
   ember-estree@0.8.1:
     resolution:
@@ -11982,14 +11961,6 @@ packages:
     resolution:
       {
         integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==
-      }
-    engines: { node: '>=14' }
-    hasBin: true
-
-  prettier@3.9.10:
-    resolution:
-      {
-        integrity: sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA==
       }
     engines: { node: '>=14' }
     hasBin: true
@@ -18466,7 +18437,7 @@ snapshots:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/plugin-syntax-decorators': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
       '@babel/plugin-transform-typescript': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      prettier: 3.9.10
+      prettier: 3.10.3
     transitivePeerDependencies:
       - supports-color
 
@@ -19917,22 +19888,6 @@ snapshots:
     dependencies:
       '@embroider/addon-shim': 1.11.0
 
-  ember-eslint-parser@0.14.9(@babel/eslint-parser@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3))(typescript@5.9.3):
-    dependencies:
-      '@glimmer/syntax': 0.95.0
-      '@typescript-eslint/tsconfig-utils': 8.71.1(typescript@5.9.3)
-      content-tag: 4.2.1
-      ember-estree: 0.6.11
-      eslint-scope: 9.1.2
-      html-tags: 5.1.0
-      mathml-tag-names: 4.0.0
-      svg-tags: 1.0.0
-    optionalDependencies:
-      '@babel/eslint-parser': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))
-      '@typescript-eslint/parser': 8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
-    transitivePeerDependencies:
-      - typescript
-
   ember-eslint-parser@0.16.1(@babel/eslint-parser@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3))(typescript@5.9.3):
     dependencies:
       '@glimmer/syntax': 0.95.0
@@ -19948,13 +19903,6 @@ snapshots:
       '@typescript-eslint/parser': 8.76.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@5.9.3)
     transitivePeerDependencies:
       - typescript
-
-  ember-estree@0.6.11:
-    dependencies:
-      '@glimmer/env': 0.1.7
-      '@glimmer/syntax': 0.95.0
-      content-tag: 4.2.1
-      oxc-parser: 0.130.0
 
   ember-estree@0.8.1:
     dependencies:
@@ -23599,8 +23547,6 @@ snapshots:
   prettier@2.8.8: {}
 
   prettier@3.10.3: {}
-
-  prettier@3.9.10: {}
 
   pretty-ms@9.3.1:
     dependencies:
