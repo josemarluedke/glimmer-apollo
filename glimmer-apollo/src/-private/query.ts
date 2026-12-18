@@ -65,35 +65,39 @@ export type PartialQueryResource<
 > = QueryResource<TData, TVariables, DataValue.Partial<MaybeMasked<TData>>>;
 
 /**
- * The state of one observable. `start` is the result Apollo Client reports
- * for it before anything arrives later, and `shownAtStart` is what `data`,
- * `loading`, `error` and `networkStatus` show until then: the previous values,
- * kept while new variables load or the query is skipped.
- *
- * Both are plain fields: setup() runs inside the resource's own computation,
- * where a tracked write would change state the running render may already
- * have used. Every reader goes through that computation, so a plain field
- * that only changes there is always current. `latest` is the last result
- * that arrived afterwards.
+ * The state of one observable. `start` is what `data`, `loading`, `error` and
+ * `networkStatus` show until it answers: the previous values while new
+ * variables load or the query is skipped, or the cached result Apollo Client
+ * replays from subscribe(). setup() runs inside the resource's own
+ * computation, where a tracked write would change state the running render
+ * may already have used. Every reader goes through that computation, so a
+ * plain field that only changes there is always current. `latest` is the last
+ * result that arrived afterwards.
  */
 class ObservedResult<TResult> {
   @tracked latest?: TResult;
   start: TResult;
-  shownAtStart: TResult;
+  readonly #observable?: { getCurrentResult(): TResult };
 
-  constructor(start: TResult, shownAtStart: TResult = start) {
+  constructor(
+    start: TResult,
+    observable?: { getCurrentResult(): TResult },
+  ) {
     this.start = start;
-    this.shownAtStart = shownAtStart;
+    this.#observable = observable;
   }
 
-  /** The result of Apollo Client. */
   get current(): TResult {
     return this.latest ?? this.start;
   }
 
-  /** What `data`, `loading`, `error` and `networkStatus` read. */
-  get shown(): TResult {
-    return this.latest ?? this.shownAtStart;
+  /**
+   * What Apollo Client reports. Until the observable emits, Apollo Client
+   * keeps its own current result, which also follows a refetch() that emits
+   * nothing while it loads.
+   */
+  get reported(): TResult {
+    return this.latest ?? this.#observable?.getCurrentResult() ?? this.start;
   }
 }
 
@@ -120,25 +124,25 @@ export class QueryResource<
    * `data`.
    */
   get result(): ObservableQuery.Result<MaybeMasked<TData>> {
-    return this.#result.current;
+    return this.#result.reported;
   }
 
   get loading(): boolean {
-    return this.#result.shown.loading;
+    return this.#result.current.loading;
   }
 
   get error(): ErrorLike | undefined {
-    return this.#result.shown.error;
+    return this.#result.current.error;
   }
 
   get data(): TResultData | undefined {
     // Apollo types every result's data as complete | partial; the overload
     // that built this resource decided which of the two TResultData is.
-    return this.#result.shown.data as TResultData | undefined;
+    return this.#result.current.data as TResultData | undefined;
   }
 
   get networkStatus(): NetworkStatus {
-    return this.#result.shown.networkStatus;
+    return this.#result.current.networkStatus;
   }
 
   promise!: Promise<void>;
@@ -185,17 +189,6 @@ export class QueryResource<
     const isSkipped = options.skip === true;
     const fetchPolicy = isSkipped ? 'standby' : options.fetchPolicy;
 
-    // data, error and networkStatus keep their previous values until the new
-    // observable answers. `result` gets Apollo's own result below.
-    const previous = this.#result.shown;
-    const observed = new ObservedResult(
-      previous,
-      isSkipped || fetchPolicy === 'standby'
-        ? previous
-        : { ...previous, loading: true },
-    );
-    this.#result = observed;
-
     if (isSkipped || fetchPolicy === 'standby') {
       if (firstResolve) {
         firstResolve();
@@ -219,17 +212,24 @@ export class QueryResource<
 
     this._setObservable(observable);
 
+    // The previous data stays readable until the new observable answers;
+    // `result` asks the observable instead.
+    const previous = this.#result.current;
+    const observed = new ObservedResult(
+      isSkipped || fetchPolicy === 'standby'
+        ? previous
+        : { ...previous, loading: true },
+      observable,
+    );
+    this.#result = observed;
+
     // Apollo Client 4: errors arrive via result.error, not the error callback.
     // With notifyOnNetworkStatusChange defaulting to true in AC4, the observable
     // emits an initial { loading: true } before data arrives. Gate on
     // !result.loading so the promise resolves only after the first real result,
     // keeping route model hooks and await patterns working correctly.
     this.#inSetup = true;
-    let replayed = false;
     this.#subscription = observable.subscribe((result) => {
-      if (this.#inSetup) {
-        replayed = true;
-      }
       this.#onComplete(result, observed);
       if (firstResolve && !result.loading) {
         firstResolve();
@@ -237,12 +237,6 @@ export class QueryResource<
       }
     });
     this.#inSetup = false;
-
-    // Without a cached result to replay, Apollo Client emits nothing yet; it
-    // reports a loading result, or an empty one in standby.
-    if (!replayed) {
-      observed.start = observable.getCurrentResult();
-    }
 
     waitForPromise(promise).catch(() => {
       // We catch by default as the promise is only meant to be used
@@ -286,7 +280,6 @@ export class QueryResource<
     // this observable starts. Later results arrive outside it.
     if (this.#inSetup) {
       observed.start = result;
-      observed.shownAtStart = result;
     } else {
       observed.latest = result;
     }

@@ -608,6 +608,52 @@ module('useQuery', function (hooks) {
     assert.strictEqual(query.data, loaded);
   });
 
+  test('result is the cached result when the variables go back to cached ones', async function (assert) {
+    class Vars {
+      @tracked id = '1';
+    }
+    const vars = new Vars();
+    const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
+      USER_INFO,
+      { variables: { id: vars.id } },
+    ]);
+
+    await query.settled();
+    vars.id = '2';
+    await query.settled();
+
+    // User 1 is cached: Apollo Client replays it right away.
+    vars.id = '1';
+
+    assert.false(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'complete');
+    assert.strictEqual(query.result.data?.user?.firstName, 'Cathaline');
+    assert.strictEqual(query.data, query.result.data);
+  });
+
+  test('result follows Apollo Client when a skipped query is refetched', async function (assert) {
+    const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
+      USER_INFO,
+      { variables: { id: '1' }, skip: true },
+    ]);
+
+    assert.strictEqual(query.result.dataState, 'empty');
+    assert.false(query.result.loading);
+
+    const refetched = query.refetch();
+
+    // refetch() moves the observable out of standby; Apollo Client reports
+    // it as loading before the network answers.
+    assert.true(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'empty');
+
+    await refetched;
+
+    assert.false(query.result.loading);
+    assert.strictEqual(query.result.dataState, 'complete');
+    assert.strictEqual(query.result.data?.user?.firstName, 'Cathaline');
+  });
+
   test('result is the result of Apollo Client when the query starts skipped', function (assert) {
     const query = useQuery<UserInfoQuery, UserInfoQueryVariables>(ctx, () => [
       USER_INFO,
