@@ -72,8 +72,8 @@ importers:
         specifier: ^9.39.5
         version: 9.39.5
       '@glint/ember-tsc':
-        specifier: ^1.11.6
-        version: 1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)
+        specifier: ^1.15.0
+        version: 1.15.0(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)
       '@glint/template':
         specifier: ^1.9.0
         version: 1.9.0
@@ -337,8 +337,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       '@glint/ember-tsc':
-        specifier: ^1.11.6
-        version: 1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)
+        specifier: ^1.15.0
+        version: 1.15.0(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)
       '@glint/template':
         specifier: 1.9.0
         version: 1.9.0
@@ -2097,10 +2097,10 @@ packages:
         integrity: sha512-A+Cp5m6vZMAEu0Kg/YwU2dJZXyYxVJs2zI57d3CP6NctmX7FsT8WjViiRUmt5abVmMmRH5b8BUovqY6GSMAdrw==
       }
 
-  '@glint/ember-tsc@1.11.6':
+  '@glint/ember-tsc@1.15.0':
     resolution:
       {
-        integrity: sha512-+UEkP71/fCijNBd2teUm3fjlnY9A22ZY20VNSYVnMf+i+TO4Zp91Ws4zJpjjAFc2TMppjscMluQLrbKrUHn/BQ==
+        integrity: sha512-jrwvSNUWJG1HpkCjGaCw2KmUqImCkkQqir2eFQDUu9i64eQ2cSMPjUVBFg3WG+mUWe46neehjOTQsepUNDlCXg==
       }
     hasBin: true
     peerDependencies:
@@ -2109,6 +2109,12 @@ packages:
     peerDependenciesMeta:
       ember-source:
         optional: true
+
+  '@glint/template@1.11.2':
+    resolution:
+      {
+        integrity: sha512-G4d4ohD3amAXobAwYMha64zf07Vay/EmF2m3VQT9S1bCjewFuS3eGO82dLvQc/F0iMD1XlnfagrXuAvvaM9cGQ==
+      }
 
   '@glint/template@1.9.0':
     resolution:
@@ -4157,49 +4163,64 @@ packages:
       '@glimmer/component':
         optional: true
 
-  '@volar/kit@2.4.28':
+  '@volar/kit@2.4.34':
     resolution:
       {
-        integrity: sha512-cKX4vK9dtZvDRaAzeoUdaAJEew6IdxHNCRrdp5Kvcl6zZOqb6jTOfk3kXkIkG3T7oTFXguEMt5+9ptyqYR84Pg==
+        integrity: sha512-57bbWIy2mAyuf2A60pRTbO8AItQ52xZJDmN0kNcBkteRyL0T+hCgdt1lETa+k5ja5+jr/K+KI/EaikDw83Bbuw==
       }
     peerDependencies:
-      typescript: '*'
+      typescript: <7
 
-  '@volar/language-core@2.4.28':
+  '@volar/language-core@2.4.34':
     resolution:
       {
-        integrity: sha512-w4qhIJ8ZSitgLAkVay6AbcnC7gP3glYM3fYwKV3srj8m494E3xtrCv6E+bWviiK/8hs6e6t1ij1s2Endql7vzQ==
+        integrity: sha512-Em1hlNRBcOVei+aVKP0YA6XFDxdLItzhfPnGsGKVSqH1ReGzWxhRYbSHkwyFY9fXwU5YVGquVxclkaRnG+Z5Uw==
       }
 
-  '@volar/language-server@2.4.28':
+  '@volar/language-server@2.4.34':
     resolution:
       {
-        integrity: sha512-NqcLnE5gERKuS4PUFwlhMxf6vqYo7hXtbMFbViXcbVkbZ905AIVWhnSo0ZNBC2V127H1/2zP7RvVOVnyITFfBw==
+        integrity: sha512-/ELeo3N843nZdy+wW4vcrwuWgss7+AiMmiurw+eY1L+7zlclgLcRzY3YVifa3dgbIQ31IlfTYo3bkWkNOyQzuw==
+      }
+    peerDependencies:
+      typescript: <7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@volar/language-service@2.4.34':
+    resolution:
+      {
+        integrity: sha512-Stgf8/XK1LAlb8L/3F3PiSjPGMQDPhazAPK2Wf76NzsKqJYTLd95zLs4c/T22gRgtKEQTe6xCS+FBldMOMaDhw==
+      }
+    peerDependencies:
+      typescript: <7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@volar/source-map@2.4.34':
+    resolution:
+      {
+        integrity: sha512-UA2cdY/GcxSBxSHNKKKRRTxnMbjuLUdn0L5PIYEptWX+kJasHxxirnZa61UMuKINH4dWMP7JbdvrBaHehO0ZRw==
       }
 
-  '@volar/language-service@2.4.28':
+  '@volar/test-utils@2.4.34':
     resolution:
       {
-        integrity: sha512-Rh/wYCZJrI5vCwMk9xyw/Z+MsWxlJY1rmMZPsxUoJKfzIRjS/NF1NmnuEcrMbEVGja00aVpCsInJfixQTMdvLw==
+        integrity: sha512-zrs0eYMUe/NcMWbNRZIysG4fkvyCO9Wacsb7mvZcffVSB//J/5OAFcFxLQN7oDhL5steb0stES3AfHE/h2xRUA==
       }
 
-  '@volar/source-map@2.4.28':
+  '@volar/typescript@2.4.34':
     resolution:
       {
-        integrity: sha512-yX2BDBqJkRXfKw8my8VarTyjv48QwxdJtvRgUpNE5erCsgEUdI2DsLbpa+rOQVAJYshY99szEcRDmyHbF10ggQ==
+        integrity: sha512-Hl+iIEZERRbDT0ijHujUj8Q0D8puGTFACD7zNvcRkMGtLB/Qdm7I9gCUEUsjbQmu8lskHAV20ok9LpLV0Qt9vQ==
       }
-
-  '@volar/test-utils@2.4.28':
-    resolution:
-      {
-        integrity: sha512-N7RNiHHDPtqK5B21x4W462XMQj7Z75ynN3isLP+3Rb44hbJjhxxDxzs+QqWB0sjM57EtTJga+SDd9WWy3OjMzA==
-      }
-
-  '@volar/typescript@2.4.28':
-    resolution:
-      {
-        integrity: sha512-Ja6yvWrbis2QtN4ClAKreeUZPVYMARDYZl9LMEv1iQ1QdepB6wn0jTRxA9MftYmYa4DQ4k/DaSZpFPUfxl8giw==
-      }
+    peerDependencies:
+      typescript: <7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@vscode/l10n@0.0.18':
     resolution:
@@ -8187,6 +8208,7 @@ packages:
         integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==
       }
     engines: { node: 18 || 20 || >=22 }
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution:
@@ -16139,23 +16161,23 @@ snapshots:
     dependencies:
       '@glimmer/interfaces': 0.94.6
 
-  '@glint/ember-tsc@1.11.6(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)':
+  '@glint/ember-tsc@1.15.0(ember-source@7.3.0(@glimmer/component@2.1.1))(typescript@5.9.3)':
     dependencies:
       '@glimmer/syntax': 0.95.0
-      '@glint/template': 1.9.0
-      '@volar/kit': 2.4.28(typescript@5.9.3)
-      '@volar/language-core': 2.4.28
-      '@volar/language-server': 2.4.28
-      '@volar/language-service': 2.4.28
-      '@volar/source-map': 2.4.28
-      '@volar/test-utils': 2.4.28
-      '@volar/typescript': 2.4.28
+      '@glint/template': 1.11.2
+      '@volar/kit': 2.4.34(typescript@5.9.3)
+      '@volar/language-core': 2.4.34
+      '@volar/language-server': 2.4.34(typescript@5.9.3)
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
+      '@volar/source-map': 2.4.34
+      '@volar/test-utils': 2.4.34(typescript@5.9.3)
+      '@volar/typescript': 2.4.34(typescript@5.9.3)
       content-tag: 4.2.1
       ember-estree: 0.8.1
       silent-error: 1.1.1
       typescript: 5.9.3
-      volar-service-html: 0.0.71(@volar/language-service@2.4.28)
-      volar-service-typescript: 0.0.71(@volar/language-service@2.4.28)
+      volar-service-html: 0.0.71(@volar/language-service@2.4.34(typescript@5.9.3))
+      volar-service-typescript: 0.0.71(@volar/language-service@2.4.34(typescript@5.9.3))
       vscode-languageserver-protocol: 3.18.4
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
@@ -16163,6 +16185,8 @@ snapshots:
       ember-source: 7.3.0(@glimmer/component@2.1.1)
     transitivePeerDependencies:
       - supports-color
+
+  '@glint/template@1.11.2': {}
 
   '@glint/template@1.9.0': {}
 
@@ -17342,52 +17366,61 @@ snapshots:
       - '@babel/core'
       - supports-color
 
-  '@volar/kit@2.4.28(typescript@5.9.3)':
+  '@volar/kit@2.4.34(typescript@5.9.3)':
     dependencies:
-      '@volar/language-service': 2.4.28
-      '@volar/typescript': 2.4.28
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
+      '@volar/typescript': 2.4.34(typescript@5.9.3)
       typesafe-path: 0.2.2
       typescript: 5.9.3
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
 
-  '@volar/language-core@2.4.28':
+  '@volar/language-core@2.4.34':
     dependencies:
-      '@volar/source-map': 2.4.28
+      '@volar/source-map': 2.4.34
 
-  '@volar/language-server@2.4.28':
+  '@volar/language-server@2.4.34(typescript@5.9.3)':
     dependencies:
-      '@volar/language-core': 2.4.28
-      '@volar/language-service': 2.4.28
-      '@volar/typescript': 2.4.28
+      '@volar/language-core': 2.4.34
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
+      '@volar/typescript': 2.4.34(typescript@5.9.3)
       path-browserify: 1.0.1
       request-light: 0.7.0
       vscode-languageserver: 9.0.1
       vscode-languageserver-protocol: 3.18.4
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 5.9.3
 
-  '@volar/language-service@2.4.28':
+  '@volar/language-service@2.4.34(typescript@5.9.3)':
     dependencies:
-      '@volar/language-core': 2.4.28
+      '@volar/language-core': 2.4.34
       vscode-languageserver-protocol: 3.18.4
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 5.9.3
 
-  '@volar/source-map@2.4.28': {}
+  '@volar/source-map@2.4.34': {}
 
-  '@volar/test-utils@2.4.28':
+  '@volar/test-utils@2.4.34(typescript@5.9.3)':
     dependencies:
-      '@volar/language-core': 2.4.28
-      '@volar/language-server': 2.4.28
+      '@volar/language-core': 2.4.34
+      '@volar/language-server': 2.4.34(typescript@5.9.3)
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
+    transitivePeerDependencies:
+      - typescript
 
-  '@volar/typescript@2.4.28':
+  '@volar/typescript@2.4.34(typescript@5.9.3)':
     dependencies:
-      '@volar/language-core': 2.4.28
+      '@volar/language-core': 2.4.34
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 5.9.3
 
   '@vscode/l10n@0.0.18': {}
 
@@ -24606,15 +24639,15 @@ snapshots:
       terser: 5.51.2
       yaml: 2.9.1
 
-  volar-service-html@0.0.71(@volar/language-service@2.4.28):
+  volar-service-html@0.0.71(@volar/language-service@2.4.34(typescript@5.9.3)):
     dependencies:
       vscode-html-languageservice: 5.6.2
       vscode-languageserver-textdocument: 1.0.15
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.28
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
 
-  volar-service-typescript@0.0.71(@volar/language-service@2.4.28):
+  volar-service-typescript@0.0.71(@volar/language-service@2.4.34(typescript@5.9.3)):
     dependencies:
       path-browserify: 1.0.1
       semver: 7.8.5
@@ -24623,7 +24656,7 @@ snapshots:
       vscode-nls: 5.2.0
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.28
+      '@volar/language-service': 2.4.34(typescript@5.9.3)
 
   vscode-html-languageservice@5.6.2:
     dependencies:
